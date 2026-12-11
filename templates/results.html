@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}Live Results — NEVS{% endblock %}
+
+{% block extra_css %}
+<style>
+.results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-top: 8px;
+}
+@media(max-width: 720px) { .results-grid { grid-template-columns: 1fr; } }
+
+.result-row {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.2s;
+}
+.result-row:first-child {
+    border-left: 5px solid var(--gold);
+    background: linear-gradient(135deg, #fffdf5, var(--white));
+}
+.result-row:hover { box-shadow: 0 3px 12px rgba(10,22,40,0.08); }
+
+.result-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+.result-rank {
+    width: 32px; height: 32px;
+    background: var(--navy);
+    color: var(--gold-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'EB Garamond', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.result-row:first-child .result-rank { background: var(--gold); color: var(--navy); }
+.result-symbol { font-size: 1.8rem; }
+.result-name {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--navy);
+}
+.result-party {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+}
+.result-votes {
+    margin-left: auto;
+    text-align: right;
+}
+.result-votes .count {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.8rem;
+    color: var(--navy);
+    line-height: 1;
+}
+.result-votes .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--gray-light);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mid-blue), var(--gold));
+    border-radius: 4px;
+    transition: width 1s ease;
+}
+.result-row:first-child .progress-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.pct-label { font-size: 0.78rem; color: var(--gray-dark); margin-top: 6px; text-align: right; }
+
+.live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #16a34a;
+    font-weight: 600;
+}
+.live-dot {
+    width: 8px; height: 8px;
+    background: #16a34a;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.winner-badge {
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 2px;
+}
+
+.chart-section { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+.chart-title { font-family: 'EB Garamond', serif; font-size: 1.1rem; color: var(--navy); margin-bottom: 20px; font-weight: 600; }
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-item { display: flex; align-items: center; gap: 12px; }
+.bar-label { width: 140px; font-size: 0.8rem; color: var(--navy); text-align: right; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-outer { flex: 1; height: 28px; background: var(--gray-light); border-radius: 3px; overflow: hidden; }
+.bar-inner { height: 100%; display: flex; align-items: center; padding-left: 10px; font-size: 0.78rem; font-weight: 600; color: var(--white); border-radius: 3px; transition: width 1s ease; min-width: 36px; }
+.bar-colors { background: linear-gradient(90deg, var(--mid-blue), #2563eb); }
+.bar-colors:nth-child(2) { background: linear-gradient(90deg, #b45309, #d97706); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="badge">General Elections 2024</div>
+        <h2>Live Vote Count</h2>
+    </div>
+    <div class="live-indicator">
+        <div class="live-dot"></div> Live Results
+    </div>
+</div>
+
+{% set top_votes = candidates[0].votes if candidates else 0 %}
+{% set leaders = candidates | selectattr('votes', 'equalto', top_votes) | list if total_votes > 0 else [] %}
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="stat-num" id="totalVotes">{{ total_votes }}</div>
+        <div class="stat-label">Total Votes Cast</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="candidateCount">{{ candidates|length }}</div>
+        <div class="stat-label">Candidates</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="currentLeader">
+            {% if total_votes > 0 and leaders %}
+                {% if leaders|length > 1 %}
+                    Tie ({{ leaders|length }})
+                {% else %}
+                    {{ leaders[0].name.split()[0] if leaders[0].name.strip() else leaders[0].name }}
+                {% endif %}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+        <div class="stat-label">Current Leader</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="refreshTimer">30</div>
+        <div class="stat-label">Next Refresh (sec)</div>
+    </div>
+</div>
+
+<div class="results-grid">
+    <div>
+        <div class="card-title" style="font-family:'EB Garamond',serif; font-size:1.1rem; color:var(--navy); font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+            <span style="width:4px; height:20px; background:var(--gold); display:block;"></span>
+            Candidate Standings
+        </div>
+        <div id="candidateList">
+        {% for c in candidates %}
+        <div class="result-row">
+            <div class="result-header">
+                <div class="result-rank">{{ loop.index }}</div>
+                <div class="result-symbol">{{ c.symbol }}</div>
+                <div>
+                    <div class="result-name">
+                        {{ c.name }}
+                        {% if total_votes > 0 and c.votes == top_votes %}
+                        <span class="winner-badge" style="margin-left:8px;">{% if leaders|length > 1 %}🤝 Tied{% else %}🏆 Leading{% endif %}</span>
+                        {% endif %}
+                    </div>
+                    <div class="result-party">{{ c.party }}</div>
+                </div>
+                <div class="result-votes">
+                    <div class="count">{{ c.votes }}</div>
+                    <div class="label">Votes</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {% if total_votes > 0 %}{{ (c.votes / total_votes * 100)|round(1) }}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="pct-label">
+                {% if total_votes > 0 %}{{ (c.votes / total_votes * 100)|round(1) }}%{% else %}0%{% endif %}
+                of total votes
+            </div>
+        </div>
+        {% else %}
+        <p style="color:var(--gray-dark); font-size:0.9rem; padding:20px 0;">No candidates have been added yet.</p>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-title">📊 Vote Distribution Chart</div>
+        <div class="bar-chart" id="barChart">
+        {% set colors = ['#1e3a6e','#b45309','#15803d','#7c3aed','#b91c1c','#0369a1'] %}
+        {% for c in candidates %}
+        <div class="bar-item">
+            <div class="bar-label" title="{{ c.name }}">{{ c.symbol }} {{ c.name }}</div>
+            <div class="bar-outer">
+                <div class="bar-inner" style="width:{% if total_votes > 0 %}{{ [((c.votes / total_votes * 100)|round(1)), 100]|min }}{% else %}0{% endif %}%; background:{{ colors[loop.index0 % colors|length] }};">
+                    {{ c.votes }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+
+        <div id="noVotesMsg" style="text-align:center; padding:40px 0; color:var(--gray-dark); {% if total_votes > 0 %}display:none;{% endif %}">
+            <div style="font-size:2rem; margin-bottom:12px;">📭</div>
+            No votes have been cast yet.
+        </div>
+    </div>
+</div>
+
+{% if not session.get('is_admin') %}
+<div style="margin-top: 20px; text-align:right;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">🗳️ Go to Voting Page</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let timer = 30;
+const timerEl = document.getElementById('refreshTimer');
+
+setInterval(() => {
+    timer--;
+    if (timerEl) timerEl.textContent = timer;
+    if (timer <= 0) {
+        timer = 30;
+        fetchResults();
+    }
+}, 1000);
+
+async function fetchResults() {
+    try {
+        const res = await fetch('/api/live-results', { headers: { 'Accept': 'application/json' } });
+        if (res.status === 401) {
+            window.location.href = '{{ url_for("login") }}';
+            return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('totalVotes').textContent = data.total;
+        document.getElementById('candidateCount').textContent = data.candidates.length;
+
+        const topVotes = data.candidates.length > 0 ? data.candidates[0].votes : 0;
+        const leaders = data.total > 0
+            ? data.candidates.filter(c => c.votes === topVotes)
+            : [];
+        const leaderEl = document.getElementById('currentLeader');
+        if (leaderEl) {
+            if (leaders.length > 1) {
+                leaderEl.textContent = `Tie (${leaders.length})`;
+            } else if (leaders.length === 1) {
+                const parts = (leaders[0].name || '').trim().split(/\s+/);
+                leaderEl.textContent = parts[0] || leaders[0].name || '—';
+            } else {
+                leaderEl.textContent = '—';
+            }
+        }
+
+        const noVotesMsg = document.getElementById('noVotesMsg');
+        if (noVotesMsg) {
+            noVotesMsg.style.display = data.total > 0 ? 'none' : 'block';
+        }
+
+        const colors = ['#1e3a6e','#b45309','#15803d','#7c3aed','#b91c1c','#0369a1'];
+        const list = document.getElementById('candidateList');
+        const chart = document.getElementById('barChart');
+
+        let listHtml = '';
+        let chartHtml = '';
+
+        data.candidates.forEach((c, i) => {
+            const pct = data.total > 0 ? ((c.votes / data.total) * 100).toFixed(1) : 0;
+            const isTop = data.total > 0 && c.votes === topVotes;
+            const badgeText = leaders.length > 1 ? '🤝 Tied' : '🏆 Leading';
+            const name = escapeHtml(c.name);
+            const party = escapeHtml(c.party);
+            const symbol = escapeHtml(c.symbol || '');
+
+            listHtml += `
+            <div class="result-row">
+                <div class="result-header">
+                    <div class="result-rank">${i + 1}</div>
+                    <div class="result-symbol">${symbol}</div>
+                    <div>
+                        <div class="result-name">${name} ${isTop ? `<span class="winner-badge" style="margin-left:8px;">${badgeText}</span>` : ''}</div>
+                        <div class="result-party">${party}</div>
+                    </div>
+                    <div class="result-votes">
+                        <div class="count">${c.votes}</div>
+                        <div class="label">Votes</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:${pct}%"></div>
+                </div>
+                <div class="pct-label">${pct}% of total votes</div>
+            </div>`;
+
+            chartHtml += `
+            <div class="bar-item">
+                <div class="bar-label" title="${name}">${symbol} ${name}</div>
+                <div class="bar-outer">
+                    <div class="bar-inner" style="width:${Math.min(pct, 100)}%; background:${colors[i % colors.length]};">${c.votes}</div>
+                </div>
+            </div>`;
+        });
+
+        list.innerHTML = listHtml || '<p style="color:var(--gray-dark)">No candidates yet.</p>';
+        chart.innerHTML = chartHtml || '<p style="color:var(--gray-dark); padding:20px 0; text-align:center;">No data</p>';
+    } catch(e) { console.error('Could not fetch results:', e); }
+}
+
+function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value == null ? '' : String(value);
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

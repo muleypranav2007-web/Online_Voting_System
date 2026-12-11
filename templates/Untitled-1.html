@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Missing Value Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1e2a;
+    --border: #272b38;
+    --accent: #00e5a0;
+    --accent2: #ff6b6b;
+    --accent3: #4d9fff;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --warn: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 14px;
+    font-weight: 400;
+  }
+
+  /* SECTIONS */
+  .section-title {
+    font-size: 0.72rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.85;
+  }
+
+  /* INPUT METHODS */
+  .input-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: rgba(0,229,160,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* TEXTAREA */
+  .input-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    animation: fadeUp 0.5s ease both;
+    animation-delay: 0.1s;
+  }
+
+  .input-hint {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    padding: 14px 16px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.07);
+  }
+
+  /* OPTIONS ROW */
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+    align-items: flex-end;
+  }
+
+  .opt-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .opt-group label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  input[type="text"], select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--card); }
+
+  /* FILE UPLOAD */
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+
+  .file-drop:hover, .file-drop.dragover {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.04);
+  }
+
+  .file-drop .upload-icon {
+    font-size: 2.4rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .file-drop p { color: var(--muted); font-size: 0.9rem; }
+  .file-drop span { color: var(--accent); cursor: pointer; }
+
+  #fileInput { display: none; }
+  #fileName {
+    margin-top: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    min-height: 18px;
+  }
+
+  /* ANALYZE BUTTON */
+  .analyze-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px 32px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #0d0f14;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .analyze-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .analyze-btn:hover::after { opacity: 0.1; }
+  .analyze-btn:active { transform: scale(0.98); }
+
+  /* RESULTS */
+  #results {
+    margin-top: 40px;
+    animation: fadeUp 0.5s ease both;
+    display: none;
+  }
+
+  /* STAT CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.red::before { background: var(--accent2); }
+  .stat-card.blue::before { background: var(--accent3); }
+  .stat-card.yellow::before { background: var(--warn); }
+
+  .stat-number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-card.green .stat-number { color: var(--accent); }
+  .stat-card.red .stat-number { color: var(--accent2); }
+  .stat-card.blue .stat-number { color: var(--accent3); }
+  .stat-card.yellow .stat-number { color: var(--warn); }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .table-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-header h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  thead tr {
+    background: var(--surface);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .pill-red { background: rgba(255,107,107,0.15); color: var(--accent2); }
+  .pill-green { background: rgba(0,229,160,0.12); color: var(--accent); }
+  .pill-yellow { background: rgba(245,158,11,0.15); color: var(--warn); }
+
+  /* PROGRESS BAR */
+  .bar-wrap {
+    background: var(--surface);
+    height: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+
+  .bar-red { background: var(--accent2); }
+  .bar-green { background: var(--accent); }
+
+  /* HEATMAP */
+  .heatmap-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .heatmap-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .hm-cell {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 100px;
+  }
+
+  .hm-col { color: var(--text); font-weight: 700; }
+  .hm-pct { opacity: 0.8; }
+
+  /* RECOMMENDATION BOX */
+  .rec-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .rec-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .rec-item:last-child { border-bottom: none; }
+
+  .rec-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .rec-icon.warn { background: rgba(245,158,11,0.15); }
+  .rec-icon.danger { background: rgba(255,107,107,0.15); }
+  .rec-icon.ok { background: rgba(0,229,160,0.12); }
+
+  .rec-text strong {
+    display: block;
+    font-size: 0.88rem;
+    margin-bottom: 3px;
+  }
+
+  .rec-text span {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* EXPORT BUTTON */
+  .export-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .export-btn {
+    padding: 10px 22px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .export-btn:hover {
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .count-anim { animation: countUp 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .options-row { flex-direction: column; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="badge">Data Quality Tool</div>
+    <h1>Missing Value<br>Checker</h1>
+    <p>Detect, analyze, and get recommendations for missing data in your dataset</p>
+  </header>
+
+  <!-- INPUT SECTION -->
+  <div class="section-title">// Input Your Data</div>
+  <div class="input-card">
+
+    <div class="input-tabs">
+      <button class="tab-btn active" onclick="switchTab('paste')">📋 Paste Data</button>
+      <button class="tab-btn" onclick="switchTab('upload')">📁 Upload CSV</button>
+      <button class="tab-btn" onclick="switchTab('sample')">🧪 Use Sample</button>
+    </div>
+
+    <!-- PASTE TAB -->
+    <div class="tab-panel active" id="tab-paste">
+      <div class="input-hint">// Paste CSV data below. First row = headers.</div>
+      <textarea id="csvInput" placeholder="Name, Age, Salary, City, Department
+Alice, 28, 55000, Mumbai, Engineering
+Bob, , 62000, , Marketing
+Charlie, 35, , Delhi, Engineering
+, 29, 48000, Bangalore, HR
+Eve, 31, 71000, Mumbai,
+Frank, , , Chennai, Finance"></textarea>
+    </div>
+
+    <!-- UPLOAD TAB -->
+    <div class="tab-panel" id="tab-upload">
+      <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+        <span class="upload-icon">📂</span>
+        <p>Drag & drop your CSV file here, or <span>browse</span></p>
+        <p style="font-size:0.78rem;margin-top:6px;">Supported: .csv, .txt</p>
+        <div id="fileName"></div>
+      </div>
+      <input type="file" id="fileInput" accept=".csv,.txt" onchange="handleFile(event)">
+    </div>
+
+    <!-- SAMPLE TAB -->
+    <div class="tab-panel" id="tab-sample">
+      <div class="input-hint">// Select a sample dataset:</div>
+      <select id="sampleSelect" style="margin-bottom:12px;" onchange="loadSample()">
+        <option value="">-- Choose a sample --</option>
+        <option value="students">Student Records</option>
+        <option value="employees">Employee Data</option>
+        <option value="sales">Sales Transactions</option>
+      </select>
+      <textarea id="samplePreview" readonly style="opacity:0.6;min-height:120px;" placeholder="Sample data will appear here..."></textarea>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="options-row">
+      <div class="opt-group">
+        <label>DELIMITER</label>
+        <select id="delimiter">
+          <option value=",">Comma ( , )</option>
+          <option value=";">Semicolon ( ; )</option>
+          <option value="\t">Tab</option>
+          <option value="|">Pipe ( | )</option>
+        </select>
+      </div>
+      <div class="opt-group">
+        <label>NULL INDICATORS (comma-sep)</label>
+        <input type="text" id="nullValues" value="NA, N/A, null, NULL, -, none, None" />
+      </div>
+      <div class="opt-group">
+        <label>CASE SENSITIVE</label>
+        <select id="caseSensitive">
+          <option value="no">No (ignore case)</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+    <button class="analyze-btn" onclick="analyze()">⚡ Analyze Missing Values</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <!-- STAT CARDS -->
+    <div class="section-title" style="margin-top:40px;">// Summary Statistics</div>
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <!-- PER-COLUMN TABLE -->
+    <div class="section-title">// Column-wise Analysis</div>
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Missing Values by Column</h3>
+        <span style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;" id="colCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="colTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Column Name</th>
+              <th>Total Rows</th>
+              <th>Missing</th>
+              <th>Present</th>
+              <th>Missing %</th>
+              <th>Status</th>
+              <th>Visual</th>
+            </tr>
+          </thead>
+          <tbody id="colTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROW TABLE -->
+    <div class="section-title">// Row-wise Analysis</div>
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Rows with Missing Values</h3>
+        <span style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;" id="rowCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="rowTable">
+          <thead>
+            <tr>
+              <th>Row #</th>
+              <th>Missing Columns</th>
+              <th>Missing Count</th>
+              <th>Completeness</th>
+            </tr>
+          </thead>
+          <tbody id="rowTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HEATMAP -->
+    <div class="section-title">// Missing Value Heatmap</div>
+    <div class="heatmap-card">
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Darker cells = higher missing %</p>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+
+    <!-- RECOMMENDATIONS -->
+    <div class="section-title">// Recommendations</div>
+    <div class="rec-card" id="recCard"></div>
+
+    <!-- EXPORT -->
+    <div class="export-row">
+      <button class="export-btn" onclick="exportCSV()">📥 Export Report (CSV)</button>
+      <button class="export-btn" onclick="exportJSON()">📄 Export as JSON</button>
+      <button class="export-btn" onclick="resetAll()">🔄 Reset</button>
+    </div>
+
+  </div><!-- /results -->
+
+</div><!-- /container -->
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const SAMPLES = {
+  students: `StudentID,Name,Age,Grade,Email,Score
+S001,Alice,20,A,alice@email.com,92
+S002,Bob,,B,,78
+S003,Charlie,22,,charlie@email.com,
+S004,,21,A,dave@email.com,88
+S005,Eve,19,C,,65
+S006,Frank,23,B,frank@email.com,
+S007,,,,grace@email.com,55
+S008,Henry,20,A,henry@email.com,91`,
+
+  employees: `EmpID,Name,Department,Salary,Manager,JoiningDate
+E001,Alice,Engineering,85000,Raj,2021-01-10
+E002,Bob,,72000,,2020-05-15
+E003,Charlie,Marketing,NA,Priya,2022-03-01
+E004,,HR,64000,Suresh,
+E005,Eve,Finance,,Anita,2019-11-20
+E006,Frank,Engineering,91000,Raj,2023-07-08
+E007,,,,, `,
+
+  sales: `TxnID,Date,Product,Qty,Price,CustomerID,Region
+T001,2024-01-05,Laptop,2,55000,C001,North
+T002,,Phone,1,NA,C002,South
+T003,2024-01-07,,3,1200,,East
+T004,2024-01-08,Tablet,,8999,C004,
+T005,2024-01-09,Laptop,1,55000,C005,West
+T006,,,,,,
+T007,2024-01-11,Phone,2,12000,C007,North`
+};
+
+let analysisData = null;
+
+// ─── TABS ───────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['paste','upload','sample'][i] === tab);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function loadSample() {
+  const key = document.getElementById('sampleSelect').value;
+  if (key) document.getElementById('samplePreview').value = SAMPLES[key];
+}
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('fileName').textContent = '✓ ' + file.name;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('csvInput').value = ev.target.result; switchTab('paste'); };
+  reader.readAsText(file);
+}
+
+// Drag & Drop
+const dropEl = document.getElementById('fileDrop');
+dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('dragover'); });
+dropEl.addEventListener('dragleave', () => dropEl.classList.remove('dragover'));
+dropEl.addEventListener('drop', e => {
+  e.preventDefault(); dropEl.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) { const ev = { target: { files: [file] } }; handleFile(ev); }
+});
+
+// ─── CORE ANALYSIS ──────────────────────────────────────
+function analyze() {
+  const errBox = document.getElementById('errorBox');
+  errBox.style.display = 'none';
+
+  // Get raw CSV
+  let raw = '';
+  const activeTab = document.querySelector('.tab-btn.active').textContent.trim();
+  if (activeTab.includes('Sample')) {
+    raw = document.getElementById('samplePreview').value;
+  } else {
+    raw = document.getElementById('csvInput').value;
+  }
+
+  raw = raw.trim();
+  if (!raw) { showError('⚠ No data provided. Please paste CSV data or upload a file.'); return; }
+
+  const delimRaw = document.getElementById('delimiter').value;
+  const delim = delimRaw === '\\t' ? '\t' : delimRaw;
+  const nullRaw = document.getElementById('nullValues').value;
+  const caseSens = document.getElementById('caseSensitive').value === 'yes';
+
+  let nullSet = nullRaw.split(',').map(s => s.trim());
+  if (!caseSens) nullSet = nullSet.map(s => s.toLowerCase());
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+  if (lines.length < 2) { showError('⚠ Need at least a header row and one data row.'); return; }
+
+  const headers = lines[0].split(delim).map(h => h.trim());
+  const numCols = headers.length;
+
+  const rows = lines.slice(1).map((line, ri) => {
+    const cells = line.split(delim).map(c => c.trim());
+    // pad / trim
+    while (cells.length < numCols) cells.push('');
+    return cells.slice(0, numCols);
+  });
+
+  const isMissing = val => {
+    const v = caseSens ? val : val.toLowerCase();
+    return v === '' || nullSet.includes(v);
+  };
+
+  // Column stats
+  const colStats = headers.map((col, ci) => {
+    let missing = 0;
+    rows.forEach(row => { if (isMissing(row[ci])) missing++; });
+    return { col, total: rows.length, missing, present: rows.length - missing };
+  });
+
+  // Row stats
+  const rowStats = rows.map((row, ri) => {
+    const missingCols = headers.filter((_, ci) => isMissing(row[ci]));
+    return { rowNum: ri + 1, missingCols, count: missingCols.length, completeness: ((numCols - missingCols.length) / numCols * 100).toFixed(1) };
+  }).filter(r => r.count > 0);
+
+  const totalCells = rows.length * numCols;
+  const totalMissing = colStats.reduce((s, c) => s + c.missing, 0);
+  const completeRows = rows.length - rowStats.length;
+  const affectedCols = colStats.filter(c => c.missing > 0).length;
+
+  analysisData = { headers, colStats, rowStats, totalCells, totalMissing, completeRows, affectedCols, totalRows: rows.length };
+
+  renderResults(analysisData);
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = msg; b.style.display = 'block';
+}
+
+// ─── RENDER ─────────────────────────────────────────────
+function renderResults(d) {
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Stats
+  const missPct = (d.totalMissing / d.totalCells * 100).toFixed(1);
+  const statsGrid = document.getElementById('statsGrid');
+  statsGrid.innerHTML = `
+    <div class="stat-card blue"><div class="stat-number count-anim">${d.totalRows}</div><div class="stat-label">Total Rows</div></div>
+    <div class="stat-card blue"><div class="stat-number count-anim">${d.headers.length}</div><div class="stat-label">Columns</div></div>
+    <div class="stat-card ${d.totalMissing === 0 ? 'green' : 'red'}"><div class="stat-number count-anim">${d.totalMissing}</div><div class="stat-label">Missing Cells</div></div>
+    <div class="stat-card ${missPct < 5 ? 'green' : missPct < 20 ? 'yellow' : 'red'}"><div class="stat-number count-anim">${missPct}%</div><div class="stat-label">Missing Rate</div></div>
+    <div class="stat-card green"><div class="stat-number count-anim">${d.completeRows}</div><div class="stat-label">Complete Rows</div></div>
+    <div class="stat-card ${d.affectedCols === 0 ? 'green' : 'yellow'}"><div class="stat-number count-anim">${d.affectedCols}</div><div class="stat-label">Affected Cols</div></div>
+  `;
+
+  // Column table
+  document.getElementById('colCount').textContent = d.headers.length + ' columns';
+  const tbody = document.getElementById('colTableBody');
+  tbody.innerHTML = d.colStats.map((c, i) => {
+    const pct = (c.missing / c.total * 100).toFixed(1);
+    const status = c.missing === 0 ? `<span class="pill pill-green">✓ Complete</span>`
+      : pct < 20 ? `<span class="pill pill-yellow">⚠ Low</span>`
+      : pct < 50 ? `<span class="pill pill-yellow">⚠ Moderate</span>`
+      : `<span class="pill pill-red">✗ High</span>`;
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="color:var(--accent3)">${c.col}</td>
+      <td>${c.total}</td>
+      <td style="color:${c.missing > 0 ? 'var(--accent2)' : 'var(--accent)'}">${c.missing}</td>
+      <td style="color:var(--accent)">${c.present}</td>
+      <td style="color:${pct > 50 ? 'var(--accent2)' : pct > 20 ? 'var(--warn)' : 'var(--text)'}">${pct}%</td>
+      <td>${status}</td>
+      <td style="min-width:100px">
+        <div class="bar-wrap"><div class="bar-fill ${c.missing > 0 ? 'bar-red' : 'bar-green'}" style="width:${pct}%"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Row table
+  document.getElementById('rowCount').textContent = d.rowStats.length + ' rows with missing values';
+  const rowBody = document.getElementById('rowTableBody');
+  rowBody.innerHTML = d.rowStats.length === 0
+    ? `<tr><td colspan="4" style="text-align:center;color:var(--accent);padding:24px">🎉 No rows with missing values!</td></tr>`
+    : d.rowStats.map(r => `<tr>
+        <td style="color:var(--muted)">Row ${r.rowNum}</td>
+        <td style="color:var(--accent2)">${r.missingCols.join(', ')}</td>
+        <td>${r.count}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bar-wrap" style="width:80px"><div class="bar-fill bar-green" style="width:${r.completeness}%"></div></div>
+            <span style="font-size:0.75rem;color:var(--muted)">${r.completeness}%</span>
+          </div>
+        </td>
+      </tr>`).join('');
+
+  // Heatmap
+  const heatmap = document.getElementById('heatmapGrid');
+  heatmap.innerHTML = d.colStats.map(c => {
+    const pct = c.missing / c.total;
+    const r = Math.round(pct * 255);
+    const g = Math.round((1-pct) * 120);
+    const bg = `rgba(${r},${g},${80},${0.15 + pct * 0.6})`;
+    const border = `rgba(${r},${g},${80},${0.3 + pct * 0.4})`;
+    return `<div class="hm-cell" style="background:${bg};border:1px solid ${border}">
+      <span class="hm-col">${c.col}</span>
+      <span class="hm-pct" style="color:${pct>0.5?'var(--accent2)':pct>0.2?'var(--warn)':'var(--accent)'}">${(pct*100).toFixed(1)}% miss</span>
+    </div>`;
+  }).join('');
+
+  // Recommendations
+  const rec = document.getElementById('recCard');
+  const recs = [];
+
+  d.colStats.forEach(c => {
+    const pct = c.missing / c.total * 100;
+    if (pct === 0) return;
+    if (pct >= 60) recs.push({ icon: '🗑️', type: 'danger', title: `Drop or Rebuild: ${c.col}`, desc: `${pct.toFixed(1)}% missing — consider dropping this column or investigating the data source. This level of missingness makes imputation unreliable.` });
+    else if (pct >= 20) recs.push({ icon: '🔢', type: 'warn', title: `Impute with Median/Mode: ${c.col}`, desc: `${pct.toFixed(1)}% missing — use median (for numeric) or mode (for categorical) imputation. Consider model-based imputation for accuracy.` });
+    else recs.push({ icon: '✏️', type: 'ok', title: `Fill or Forward-Fill: ${c.col}`, desc: `${pct.toFixed(1)}% missing — low missingness. Use mean/mode fill, forward-fill, or remove affected rows safely.` });
+  });
+
+  if (recs.length === 0) recs.push({ icon: '🎉', type: 'ok', title: 'Dataset is Complete!', desc: 'No missing values found. Your dataset is ready for analysis.' });
+
+  rec.innerHTML = recs.map(r => `
+    <div class="rec-item">
+      <div class="rec-icon ${r.type}">${r.icon}</div>
+      <div class="rec-text">
+        <strong>${r.title}</strong>
+        <span>${r.desc}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── EXPORT ─────────────────────────────────────────────
+function exportCSV() {
+  if (!analysisData) return;
+  const d = analysisData;
+  let csv = 'Column,Total Rows,Missing,Present,Missing %\n';
+  d.colStats.forEach(c => {
+    csv += `${c.col},${c.total},${c.missing},${c.present},${(c.missing/c.total*100).toFixed(1)}%\n`;
+  });
+  download('missing_value_report.csv', csv, 'text/csv');
+}
+
+function exportJSON() {
+  if (!analysisData) return;
+  const out = {
+    summary: {
+      totalRows: analysisData.totalRows,
+      totalColumns: analysisData.headers.length,
+      totalMissingCells: analysisData.totalMissing,
+      missingRate: (analysisData.totalMissing / analysisData.totalCells * 100).toFixed(2) + '%',
+      completeRows: analysisData.completeRows,
+      affectedColumns: analysisData.affectedCols
+    },
+    columnAnalysis: analysisData.colStats.map(c => ({
+      column: c.col, totalRows: c.total, missing: c.missing, present: c.present,
+      missingPercent: (c.missing/c.total*100).toFixed(2)
+    })),
+    rowsWithMissingValues: analysisData.rowStats.map(r => ({
+      rowNumber: r.rowNum, missingColumns: r.missingCols,
+      missingCount: r.count, completenessPercent: r.completeness
+    }))
+  };
+  download('missing_value_report.json', JSON.stringify(out, null, 2), 'application/json');
+}
+
+function download(name, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name; a.click();
+}
+
+function resetAll() {
+  document.getElementById('csvInput').value = '';
+  document.getElementById('results').style.display = 'none';
+  analysisData = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>

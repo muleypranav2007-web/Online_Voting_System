@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}National Electronic Voting System{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0a1628;
+            --deep-blue: #132244;
+            --mid-blue: #1e3a6e;
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --gold-pale: #f5e8c0;
+            --cream: #faf8f2;
+            --white: #ffffff;
+            --gray-light: #eef0f4;
+            --gray-mid: #b0b8c8;
+            --gray-dark: #4a5568;
+            --red: #b91c1c;
+            --green: #15803d;
+            --border: #d4c89a;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background-color: var(--cream);
+            color: var(--navy);
+            min-height: 100vh;
+        }
+
+        /* ---- HEADER ---- */
+        .site-header {
+            background: linear-gradient(180deg, var(--navy) 0%, var(--deep-blue) 100%);
+            border-bottom: 4px solid var(--gold);
+            padding: 0;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 40px;
+            border-bottom: 1px solid rgba(201,168,76,0.25);
+        }
+        .emblem {
+            width: 64px;
+            height: 64px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.3);
+        }
+        .header-text h1 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.55rem;
+            color: var(--white);
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+        }
+        .header-text p {
+            font-size: 0.78rem;
+            color: var(--gold-light);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .header-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 10px 40px;
+            background: rgba(0,0,0,0.2);
+        }
+        .header-nav a {
+            color: var(--gray-mid);
+            text-decoration: none;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 2px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .header-nav a:hover, .header-nav a.active {
+            color: var(--gold-light);
+            background: rgba(201,168,76,0.12);
+        }
+        .header-nav .nav-right { margin-left: auto; }
+        .header-nav .user-info {
+            color: var(--gold-light);
+            font-size: 0.82rem;
+            letter-spacing: 0.06em;
+            padding: 6px 14px;
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 2px;
+        }
+
+        /* ---- MAIN ---- */
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 24px;
+        }
+
+        /* ---- PAGE HEADING ---- */
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        .page-heading h2 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.9rem;
+            color: var(--navy);
+            font-weight: 600;
+        }
+        .page-heading .badge {
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(201,168,76,0.1);
+            border: 1px solid var(--gold);
+            padding: 4px 10px;
+            border-radius: 2px;
+            margin-bottom: 4px;
+        }
+
+        /* ---- CARDS ---- */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 28px 32px;
+            box-shadow: 0 2px 8px rgba(10,22,40,0.06);
+        }
+        .card-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--navy);
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--gold);
+            display: block;
+        }
+
+        /* ---- FORM ELEMENTS ---- */
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #c8d0dc;
+            border-radius: 3px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.92rem;
+            color: var(--navy);
+            background: var(--cream);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+            background: var(--white);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* ---- BUTTONS ---- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.83rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--mid-blue);
+            color: var(--white);
+            border: 1px solid var(--mid-blue);
+        }
+        .btn-primary:hover { background: var(--deep-blue); }
+        .btn-gold {
+            background: var(--gold);
+            color: var(--navy);
+            border: 1px solid var(--gold);
+        }
+        .btn-gold:hover { background: var(--gold-light); }
+        .btn-danger {
+            background: var(--red);
+            color: var(--white);
+            border: 1px solid var(--red);
+        }
+        .btn-danger:hover { background: #991b1b; }
+        .btn-outline {
+            background: transparent;
+            color: var(--navy);
+            border: 1px solid #c8d0dc;
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+        .btn-sm { padding: 6px 14px; font-size: 0.75rem; }
+
+        /* ---- ALERTS ---- */
+        .alert {
+            padding: 12px 18px;
+            border-radius: 3px;
+            font-size: 0.88rem;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-success { background: #f0fdf4; border-color: var(--green); color: #166534; }
+        .alert-danger  { background: #fef2f2; border-color: var(--red);   color: #991b1b; }
+        .alert-warning { background: #fffbeb; border-color: #d97706; color: #92400e; }
+        .alert-info    { background: #eff6ff; border-color: var(--mid-blue); color: var(--deep-blue); }
+
+        /* ---- TABLE ---- */
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th {
+            background: var(--navy);
+            color: var(--gold-light);
+            padding: 11px 16px;
+            text-align: left;
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        td { padding: 11px 16px; border-bottom: 1px solid var(--gray-light); vertical-align: middle; }
+        tr:hover td { background: #f8f6ef; }
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; }
+
+        /* ---- STATS ---- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .stat-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px 22px;
+            border-top: 3px solid var(--gold);
+        }
+        .stat-box .stat-num {
+            font-family: 'EB Garamond', serif;
+            font-size: 2.2rem;
+            color: var(--navy);
+            line-height: 1;
+        }
+        .stat-box .stat-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            margin-top: 6px;
+        }
+
+        /* ---- FOOTER ---- */
+        footer {
+            background: var(--navy);
+            border-top: 3px solid var(--gold);
+            color: var(--gray-mid);
+            text-align: center;
+            padding: 18px;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            margin-top: 60px;
+        }
+        footer span { color: var(--gold-light); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-top">
+        <div class="emblem">🗳️</div>
+        <div class="header-text">
+            <h1>PRMCEAM Electronic Voting System</h1>
+            <p>Election Commission &nbsp;|&nbsp; Secure &bull; Transparent &bull; Accessible</p>
+        </div>
+    </div>
+    <nav class="header-nav">
+        {% if session.get('user_id') %}
+            {% if session.get('is_admin') %}
+                <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin Panel</a>
+                <a href="{{ url_for('results') }}" class="{% if request.endpoint == 'results' %}active{% endif %}">Live Results</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Vote</a>
+                <a href="{{ url_for('results') }}" class="{% if request.endpoint == 'results' %}active{% endif %}">Live Results</a>
+            {% endif %}
+            <div class="nav-right">
+                <span class="user-info">👤 {{ session.get('full_name') }} &nbsp;[{{ session.get('voter_id') }}]</span>
+                &nbsp;
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="display:inline-flex">Logout</a>
+            </div>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}">Login</a>
+            <a href="{{ url_for('register') }}" class="{% if request.endpoint == 'register' %}active{% endif %}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="main-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">
+            {% if cat == 'success' %}✅{% elif cat == 'danger' %}❌{% elif cat == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <span>National Electronic Voting System</span> &nbsp;&mdash;&nbsp;
+    Election Commission of India &nbsp;|&nbsp; Designed for Academic Purpose &nbsp;|&nbsp; &copy; 2024
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

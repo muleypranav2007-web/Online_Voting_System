@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Register — NEVS{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-wrap { max-width: 540px; margin: 20px auto; }
+.auth-seal { text-align: center; margin-bottom: 28px; }
+.auth-seal .seal-circle {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--navy), var(--mid-blue));
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; margin: 0 auto 14px;
+    box-shadow: 0 4px 16px rgba(10,22,40,0.18);
+}
+.auth-seal h2 { font-family: 'EB Garamond', serif; font-size: 1.6rem; color: var(--navy); }
+.auth-seal p { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-dark); margin-top: 4px; }
+.terms {
+    background: var(--gray-light);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    color: var(--gray-dark);
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-seal">
+        <div class="seal-circle">📋</div>
+        <h2>Voter Enrollment</h2>
+        <p>New Voter Registration</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Create Your Voter Account</div>
+
+        <div class="terms">
+            ℹ️ Please fill in accurate information as it appears on your official documents.
+            Your Voter ID must be unique and will be used for login.
+        </div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Full Name (as per official records)</label>
+                <input type="text" name="full_name" placeholder="e.g. Ramesh Kumar Sharma" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="example@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Voter ID Number</label>
+                    <input type="text" name="voter_id" placeholder="e.g. VTR20240001" required autocomplete="off">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Set Password</label>
+                    <input type="password" name="password" placeholder="Min. 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" placeholder="Repeat password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center; padding:12px;">
+                ✅ &nbsp; Complete Registration
+            </button>
+        </form>
+    </div>
+
+    <p style="text-align:center; font-size:0.88rem; color:var(--gray-dark); margin-top:18px;">
+        Already registered? &nbsp;
+        <a href="{{ url_for('login') }}" style="color:var(--mid-blue); font-weight:600; text-decoration:none;">Login Here →</a>
+    </p>
+</div>
+{% endblock %}

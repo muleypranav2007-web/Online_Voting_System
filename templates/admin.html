@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — NEVS{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-grid { display: grid; grid-template-columns: 360px 1fr; gap: 28px; }
+@media(max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
+
+.status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 2px; font-weight: 600;
+}
+.pill-voted { background: #dcfce7; color: #15803d; }
+.pill-pending { background: #fff7ed; color: #c2410c; }
+.pill-admin { background: #eff6ff; color: #1d4ed8; }
+
+.danger-zone {
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--red);
+    background: #fef2f2;
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-top: 20px;
+}
+.danger-zone h4 {
+    font-family: 'EB Garamond', serif;
+    color: var(--red);
+    font-size: 1rem;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.danger-zone p {
+    font-size: 0.82rem;
+    color: #7f1d1d;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab-btn {
+    padding: 10px 22px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--gray-dark);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+}
+.tab-btn.active { color: var(--mid-blue); border-bottom-color: var(--mid-blue); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="badge">Admin Access</div>
+        <h2>Election Control Panel</h2>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="stat-num">{{ candidates|length }}</div>
+        <div class="stat-label">Candidates Registered</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num">{{ users|length }}</div>
+        <div class="stat-label">Registered Voters</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num">{{ voted_count }}</div>
+        <div class="stat-label">Votes Cast</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num">{{ total_votes }}</div>
+        <div class="stat-label">Total Ballot Count</div>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <!-- LEFT: Add Candidate + Danger Zone -->
+    <div>
+        <div class="card">
+            <div class="card-title">Add New Candidate</div>
+            <form method="POST" action="{{ url_for('add_candidate') }}">
+                <div class="form-group">
+                    <label>Candidate Full Name</label>
+                    <input type="text" name="name" placeholder="e.g. Narendra Singh" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label>Party Name</label>
+                    <input type="text" name="party" placeholder="e.g. Progressive Alliance" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label>Party Symbol (Emoji)</label>
+                    <input type="text" name="symbol" placeholder="e.g. 🌸 🦁 ⚡ 🌾" required maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label>Brief Description (optional)</label>
+                    <textarea name="description" rows="2" placeholder="Short bio or platform summary..." maxlength="500"></textarea>
+                </div>
+                <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;">
+                    ➕ &nbsp; Add Candidate
+                </button>
+            </form>
+        </div>
+
+        <div class="danger-zone">
+            <h4>⚠️ Danger Zone</h4>
+            <p>Reset all votes and voter records. This will clear all ballot data and allow all registered voters to vote again. This action <strong>cannot be undone</strong>.</p>
+            <form method="POST" action="{{ url_for('reset_votes') }}" onsubmit="return confirm('WARNING: This will permanently delete all votes. Continue?')">
+                <button type="submit" class="btn btn-danger btn-sm">🔄 Reset All Votes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- RIGHT: Tabs for Candidates & Voters -->
+    <div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('candidates', this)">🏛️ Candidates ({{ candidates|length }})</button>
+            <button class="tab-btn" onclick="switchTab('voters', this)">👥 Voters ({{ users|length }})</button>
+        </div>
+
+        <div class="tab-content active" id="tab-candidates">
+            {% if candidates %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Symbol</th>
+                            <th>Name</th>
+                            <th>Party</th>
+                            <th>Votes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in candidates %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td style="font-size:1.5rem;">{{ c.symbol }}</td>
+                            <td><strong>{{ c.name }}</strong></td>
+                            <td>{{ c.party }}</td>
+                            <td>
+                                <strong style="font-family:'EB Garamond',serif; font-size:1.1rem;">{{ c.votes }}</strong>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_candidate', cid=c.id) }}"
+                                      data-candidate-name="{{ c.name }}"
+                                      onsubmit="return confirm('Remove candidate ' + this.dataset.candidateName + '?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:40px; color:var(--gray-dark);">
+                <div style="font-size:2.5rem; margin-bottom:12px;">🏛️</div>
+                <p>No candidates added yet. Use the form on the left to add candidates.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="tab-content" id="tab-voters">
+            {% if users %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Voter ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><code style="font-size:0.82rem;">{{ u.voter_id }}</code></td>
+                            <td>{{ u.full_name }}</td>
+                            <td style="font-size:0.82rem; color:var(--gray-dark);">{{ u.email }}</td>
+                            <td>
+                                {% if u.has_voted %}
+                                <span class="status-pill pill-voted">✓ Voted</span>
+                                {% else %}
+                                <span class="status-pill pill-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size:0.78rem; color:var(--gray-dark);">{{ u.created_at[:10] if u.created_at else '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:40px; color:var(--gray-dark);">
+                <div style="font-size:2.5rem; margin-bottom:12px;">👥</div>
+                <p>No voters registered yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+{% endblock %}
