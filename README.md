@@ -81,7 +81,7 @@ voting_system/
         └── JavaScript files for frontend interactions
 ```
 
-```
+
 ## Installation
 
 ### 1. Clone or Download the Project
