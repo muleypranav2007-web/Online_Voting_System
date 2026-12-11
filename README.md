@@ -222,7 +222,9 @@ Stores submitted votes.
 The application provides a live results API:
 
 \`\`\`http
+```
 GET /api/live-results
+```
 \`\`\`
 
 It returns candidate information, vote counts, and the total number of votes in JSON format.
