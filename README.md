@@ -36,61 +36,52 @@ A web-based electronic voting application built using Python, Flask, SQLite, HTM
 | JavaScript | Frontend interactions |
 | Jinja2 | Dynamic HTML templates |
 
-## 📁 Project Structure
+## 8. Project Folder Structure
 
-The complete project directory is organized as follows:
-
-\`\`\`text
+```text
 voting_system/
 │
-├── app.py
-│   └── Main Flask application (backend logic, routes, authentication,
-│       voting functionality, database operations, and APIs)
+├── app.py                       # Main Flask application
+│                                  (Backend logic, routing, authentication,
+│                                   voting operations, and database handling)
 │
-├── requirements.txt
-│   └── Python dependencies required to run the project
-│
-├── README.md
-│   └── Complete project documentation
-│
-├── voting.db
-│   └── SQLite database containing users, candidates, and votes
+├── requirements.txt             # Python dependencies
+├── README.md                    # Project documentation
+├── voting.db                    # SQLite database
+│                                  (Users, candidates, and voting records)
 │
 ├── .vscode/
-│   └── settings.json
-│       └── Visual Studio Code workspace settings
+│   └── settings.json            # Visual Studio Code configuration
 │
 ├── templates/
+│   ├── base.html                # Common website layout, navigation,
+│   │                              styles, and footer
 │   │
-│   ├── base.html
-│   │   └── Shared layout, navigation, styles, and footer
+│   ├── login.html               # Voter and administrator login page
 │   │
-│   ├── login.html
-│   │   └── Voter and administrator login page
+│   ├── register.html            # New voter registration page
 │   │
-│   ├── register.html
-│   │   └── New voter registration page
+│   ├── dashboard.html           # Voter dashboard with candidate listing
+│   │                              and voting interface
 │   │
-│   ├── dashboard.html
-│   │   └── Candidate listing and voting interface
+│   ├── results.html             # Election results, vote statistics,
+│   │                              and candidate standings
 │   │
-│   ├── results.html
-│   │   └── Election results and live vote statistics
+│   ├── admin.html               # Administrator dashboard for candidate
+│   │                              management and voter monitoring
 │   │
-│   ├── admin.html
-│   │   └── Administrator control panel
-│   │
-│   └── Untitled-1.html
-│       └── Additional standalone Missing Value Checker page
+│   └── Untitled-1.html          # Additional standalone Missing Value
+│                                  Checker HTML page
 │
 └── static/
-    │
     ├── css/
-    │   └── Stylesheets for website design
+    │   └── Website stylesheets
     │
     └── js/
         └── JavaScript files for frontend interactions
-\`\`\`
+```
+
+```
 ## Installation
 
 ### 1. Clone or Download the Project
