@@ -36,7 +36,7 @@ A web-based electronic voting application built using Python, Flask, SQLite, HTM
 | JavaScript | Frontend interactions |
 | Jinja2 | Dynamic HTML templates |
 
-## 8. Project Folder Structure
+## Project Folder Structure
 
 ```text
 voting_system/
@@ -91,7 +91,9 @@ Extract the project ZIP file and open its directory.
 ### 2. Create a Virtual Environment
 
 \`\`\`bash
+```
 python -m venv venv
+```
 \`\`\`
 
 ### 3. Activate Virtual Environment
@@ -99,19 +101,25 @@ python -m venv venv
 **Windows:**
 
 \`\`\`bash
+```
 venv\\Scripts\\activate
+```
 \`\`\`
 
 **Linux / macOS:**
 
 \`\`\`bash
+```
 source venv/bin/activate
+```
 \`\`\`
 
 ### 4. Install Dependencies
 
 \`\`\`bash
+```
 pip install -r requirements.txt
+```
 \`\`\`
 
 ## Run the Application
@@ -119,13 +127,17 @@ pip install -r requirements.txt
 Execute:
 
 \`\`\`bash
+```
 python app.py
+```
 \`\`\`
 
 Open your browser and visit:
 
 \`\`\`text
+```
 http://127.0.0.1:5000
+```
 \`\`\`
 
 ## Default Admin Credentials
