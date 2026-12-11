@@ -36,30 +36,61 @@ A web-based electronic voting application built using Python, Flask, SQLite, HTM
 | JavaScript | Frontend interactions |
 | Jinja2 | Dynamic HTML templates |
 
-## Project Structure
+## 📁 Project Structure
+
+The complete project directory is organized as follows:
 
 \`\`\`text
 voting_system/
 │
 ├── app.py
+│   └── Main Flask application (backend logic, routes, authentication,
+│       voting functionality, database operations, and APIs)
+│
 ├── requirements.txt
+│   └── Python dependencies required to run the project
+│
 ├── README.md
+│   └── Complete project documentation
+│
 ├── voting.db
+│   └── SQLite database containing users, candidates, and votes
+│
+├── .vscode/
+│   └── settings.json
+│       └── Visual Studio Code workspace settings
 │
 ├── templates/
+│   │
 │   ├── base.html
+│   │   └── Shared layout, navigation, styles, and footer
+│   │
 │   ├── login.html
+│   │   └── Voter and administrator login page
+│   │
 │   ├── register.html
+│   │   └── New voter registration page
+│   │
 │   ├── dashboard.html
+│   │   └── Candidate listing and voting interface
+│   │
 │   ├── results.html
+│   │   └── Election results and live vote statistics
+│   │
 │   ├── admin.html
+│   │   └── Administrator control panel
+│   │
 │   └── Untitled-1.html
+│       └── Additional standalone Missing Value Checker page
 │
 └── static/
+    │
     ├── css/
+    │   └── Stylesheets for website design
+    │
     └── js/
+        └── JavaScript files for frontend interactions
 \`\`\`
-
 ## Installation
 
 ### 1. Clone or Download the Project
